@@ -205,6 +205,36 @@ model GuideLead {
   updatedAt      DateTime  @updatedAt
 }
 
+// Sign-ups for the monthly seminar, sent by the form on webinar.pikinic.ng.
+// Email is not unique: a parent registers each child separately, and people
+// come back for later editions.
+model SeminarRegistration {
+  id           String   @id @default(cuid())
+  // Year and month of the seminar, e.g. 2027-01.
+  edition      String
+  name         String
+  email        String
+  whatsapp     String
+  role         String
+  childName    String?
+  city         String?
+  countries    String[]
+  intake       String
+  level        String
+  stage        String
+  interest     String
+  question     String?
+  consultation String
+  channel      String
+  source       String   @default("website")
+  // The form cannot be sent without ticking the consent box; this is when.
+  consentAt    DateTime
+  zohoLeadId   String?
+  createdAt    DateTime @default(now())
+
+  @@index([edition, createdAt])
+}
+
 enum JobStatus {
   draft
   published

@@ -19,5 +19,7 @@ export async function resolve(specifier, context, nextResolve) {
     const found = candidates(base).find((file) => existsSync(file) && path.extname(file));
     if (found) return nextResolve(pathToFileURL(found).href, context);
   }
+  // Next.js's own bundler finds "next/server" without the extension; Node does not.
+  if (specifier === "next/server") return nextResolve("next/server.js", context);
   return nextResolve(specifier, context);
 }
