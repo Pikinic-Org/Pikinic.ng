@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 // One sidebar entry for every public sign-up form. Add a tab here (and a page
 // under this folder) when a new form goes live, rather than a sidebar link.
 const tabs = [
+  { href: "/admin/forms/seminar", label: "Seminar" },
   { href: "/admin/forms/growth-conference", label: "Growth Conference" },
   { href: "/admin/forms/travel-consultant", label: "Travel Consultant" },
   { href: "/admin/forms/careers", label: "Careers" },
