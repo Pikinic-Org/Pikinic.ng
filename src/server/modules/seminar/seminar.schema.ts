@@ -2,6 +2,7 @@ import { z } from "zod";
 import { GUIDE_DEFAULT_SOURCE, GUIDE_SOURCE_PATTERN } from "@/lib/guide-options";
 import {
   EDITION_PATTERN,
+  NOT_ASKED,
   seminarChannels,
   seminarConsultations,
   seminarCountries,
@@ -13,6 +14,13 @@ import {
 } from "@/lib/seminar-options";
 
 const choose = (question: string) => ({ error: `Choose an answer for: ${question}.` });
+
+// Questions dropped from the short form. An answer is still checked if one is sent.
+const noLongerAsked = <const T extends readonly string[]>(options: T, question: string) =>
+  z
+    .enum(options, choose(question))
+    .optional()
+    .transform((value): string => value ?? NOT_ASKED);
 
 // The form sends "" for a text box left empty; store nothing instead.
 const optionalText = (max: number) =>
@@ -34,15 +42,15 @@ export const registerSeminarInputSchema = z.object({
   city: optionalText(120),
   countries: z
     .array(z.enum(seminarCountries), choose("countries"))
-    .min(1, "Choose at least one country.")
-    .transform((values) => [...new Set(values)]),
-  intake: z.enum(seminarIntakes, choose("intake")),
-  level: z.enum(seminarLevels, choose("level of study")),
-  stage: z.enum(seminarStages, choose("current stage")),
-  interest: z.enum(seminarInterests, choose("what interests you most")),
+    .optional()
+    .transform((values) => [...new Set(values ?? [])]),
+  intake: noLongerAsked(seminarIntakes, "intake"),
+  level: noLongerAsked(seminarLevels, "level of study"),
+  stage: noLongerAsked(seminarStages, "current stage"),
+  interest: noLongerAsked(seminarInterests, "what interests you most"),
   question: optionalText(1000),
   consultation: z.enum(seminarConsultations, choose("free consultation")),
-  channel: z.enum(seminarChannels, choose("how you heard about us")),
+  channel: noLongerAsked(seminarChannels, "how you heard about us"),
   consent: z.literal(true, { error: "We need your permission to contact you." }),
   // From ?src= in the link. A malformed tag must not cost us the registration.
   source: z

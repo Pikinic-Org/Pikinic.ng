@@ -1,6 +1,7 @@
 // Answer choices for the monthly seminar form on webinar.pikinic.ng. That form
 // lives in the pikinic-webinar repo (app/schemas/seminar.ts) and sends these
-// exact labels, so a change here must be made there too.
+// exact labels, so a change here must be made there too. The form was shortened
+// in December 2026 and now asks only for role and consultation from these lists.
 export const seminarRoles = ["Student", "Parent / guardian", "Prospect (planning to apply)", "Other"] as const;
 export const seminarCountries = ["UK", "USA", "Italy", "Thailand", "Not sure yet", "Other"] as const;
 export const seminarIntakes = ["May 2027", "September 2027", "2028 or later", "Not sure yet"] as const;
@@ -23,6 +24,9 @@ export const seminarChannels = [
   "Pikinic team",
   "Other",
 ] as const;
+
+// Saved for a question the form no longer asks, because those columns are required.
+export const NOT_ASKED = "Not asked";
 
 export const WANTS_CONSULTATION = seminarConsultations[0];
 

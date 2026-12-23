@@ -41,15 +41,37 @@ describe("registration answers", () => {
   });
 
   it("needs every required answer", () => {
-    const optional = ["childName", "city", "question", "source"];
+    const optional = [
+      "childName",
+      "city",
+      "question",
+      "source",
+      "countries",
+      "intake",
+      "level",
+      "stage",
+      "interest",
+      "channel",
+    ];
     for (const field of Object.keys(answers).filter((key) => !optional.includes(key))) {
       assert.equal(accepts({ [field]: undefined }), false, field);
     }
     for (const field of optional) assert.equal(accepts({ [field]: undefined }), true, field);
   });
 
+  it("accepts the short form and marks the dropped questions", () => {
+    const { edition, name, email, whatsapp, role, consultation, consent, source } = answers;
+    const parsed = registerSeminarInputSchema.parse({
+      edition, name, email, whatsapp, role, consultation, consent, source,
+    });
+    assert.deepEqual(parsed.countries, []);
+    for (const field of ["intake", "level", "stage", "interest", "channel"] as const) {
+      assert.equal(parsed[field], "Not asked", field);
+    }
+  });
+
   it("rejects answers that are not on the form", () => {
-    assert.equal(accepts({ countries: [] }), false);
+    assert.equal(accepts({ stage: "Nowhere" }), false);
     assert.equal(accepts({ countries: ["Mars"] }), false);
     assert.equal(accepts({ role: "Teacher" }), false);
     assert.equal(accepts({ consent: false }), false);

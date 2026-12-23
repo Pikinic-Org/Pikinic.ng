@@ -11,13 +11,16 @@ import {
   type SeminarRegistrationRow,
 } from "@/lib/admin/api/seminar-registrations";
 import { formatAdminDateTime } from "@/lib/admin/utils/format";
-import { SEMINAR_REGISTRATION_TARGET, WANTS_CONSULTATION, seminarConsultations } from "@/lib/seminar-options";
+import { NOT_ASKED, SEMINAR_REGISTRATION_TARGET, WANTS_CONSULTATION, seminarConsultations } from "@/lib/seminar-options";
 
 const selectClass = "h-9 rounded-[2px] border border-border-primary bg-transparent px-3 text-sm";
 
 // "2027-01" reads as "January 2027".
 const editionLabel = (edition: string) =>
   new Date(`${edition}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+// The short form skips some questions; leave those out rather than repeat "Not asked".
+const answered = (...values: string[]) => values.filter((value) => value && value !== NOT_ASKED).join(" · ");
 
 const columns: AdminTableColumn<SeminarRegistrationRow>[] = [
   {
@@ -54,11 +57,11 @@ const columns: AdminTableColumn<SeminarRegistrationRow>[] = [
     header: "Study plans",
     cell: (r) => (
       <div>
-        {r.countries.join(", ")}
+        {r.countries.join(", ") || answered(r.level, r.intake, r.stage) ? r.countries.join(", ") : NOT_ASKED}
         <div className="text-xs text-text-tertiary">
-          {r.level} · {r.intake}
+          {answered(r.level, r.intake)}
         </div>
-        <div className="text-xs text-text-tertiary">{r.stage}</div>
+        <div className="text-xs text-text-tertiary">{answered(r.stage)}</div>
       </div>
     ),
   },
@@ -86,8 +89,8 @@ const columns: AdminTableColumn<SeminarRegistrationRow>[] = [
     header: "Heard from",
     cell: (r) => (
       <div>
-        {r.channel}
-        <div className="text-xs text-text-tertiary">{r.source}</div>
+        {answered(r.channel)}
+        <div className="text-xs text-text-tertiary">Link: {r.source}</div>
       </div>
     ),
   },
