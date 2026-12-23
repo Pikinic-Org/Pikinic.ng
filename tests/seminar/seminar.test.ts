@@ -7,8 +7,7 @@ import { registerSeminarInputSchema } from "@/server/modules/seminar/seminar.sch
 
 // The database client refuses to load without a connection string. It never connects here.
 process.env.DATABASE_URL = "postgresql://unused:unused@localhost:1/unused";
-const { seminarRepository } = await import("@/server/modules/seminar/seminar.repository");
-const { pushToZoho } = await import("@/server/modules/seminar/seminar.service");
+const { addToEmailList } = await import("@/server/modules/seminar/seminar.service");
 
 const answers = {
   edition: "2027-01",
@@ -91,23 +90,21 @@ describe("allowed sites", () => {
   });
 });
 
-describe("pushToZoho", () => {
+describe("addToEmailList", () => {
   const input = registerSeminarInputSchema.parse(answers);
   const realFetch = globalThis.fetch;
-  const saved: string[] = [];
   let urls: string[] = [];
 
   beforeEach(() => {
     urls = [];
-    saved.length = 0;
-    for (const app of ["CRM", "CAMPAIGNS"]) {
-      for (const key of ["CLIENT_ID", "CLIENT_SECRET", "REFRESH_TOKEN"]) process.env[`ZOHO_${app}_${key}`] = "test";
-    }
+    for (const key of ["CLIENT_ID", "CLIENT_SECRET", "REFRESH_TOKEN"]) process.env[`ZOHO_CAMPAIGNS_${key}`] = "test";
     process.env.ZOHO_CAMPAIGNS_LIST_KEY_SEMINAR = "list";
     mock.method(console, "error", () => {});
-    mock.method(seminarRepository, "setZohoLeadId", async (id: string, leadId: string) => {
-      saved.push(`${id}:${leadId}`);
-    });
+    globalThis.fetch = (async (url: string) => {
+      urls.push(String(url));
+      if (String(url).includes("/oauth/")) return Response.json({ access_token: "token", expires_in: 3600 });
+      return Response.json({ status: "success" });
+    }) as typeof fetch;
   });
 
   afterEach(() => {
@@ -119,28 +116,18 @@ describe("pushToZoho", () => {
     globalThis.fetch = (async () => {
       throw new Error("Zoho is down");
     }) as typeof fetch;
-    await pushToZoho("reg_1", input);
-    assert.deepEqual(saved, []);
+    await addToEmailList(input);
   });
 
-  it("creates the lead, keeps its id and adds the person to the seminar list", async () => {
-    let lead: Record<string, string> = {};
-    globalThis.fetch = (async (url: string, init: RequestInit) => {
-      urls.push(String(url));
-      if (String(url).includes("/oauth/")) return Response.json({ access_token: "token", expires_in: 3600 });
-      if (String(url).includes("/Leads")) {
-        lead = JSON.parse(String(init.body)).data[0];
-        return Response.json({ data: [{ status: "success", details: { id: "zoho_1" } }] });
-      }
-      return Response.json({ status: "success" });
-    }) as typeof fetch;
-
-    await pushToZoho("reg_1", input);
-
-    assert.deepEqual(saved, ["reg_1:zoho_1"]);
-    assert.equal(lead.Lead_Source, "Monthly Seminar");
-    assert.match(lead.Description, /Yes, please contact me/);
-    assert.match(lead.Description, /Chidi Obi/);
+  it("adds the person to the seminar list and sends nothing to Zoho CRM", async () => {
+    await addToEmailList(input);
     assert.ok(urls.some((url) => url.includes("listsubscribe") && url.includes("listkey=list")));
+    assert.equal(urls.some((url) => url.includes("/crm/")), false);
+  });
+
+  it("does nothing until a list is set up", async () => {
+    delete process.env.ZOHO_CAMPAIGNS_LIST_KEY_SEMINAR;
+    await addToEmailList(input);
+    assert.deepEqual(urls, []);
   });
 });

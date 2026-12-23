@@ -18,7 +18,6 @@ CREATE TABLE "SeminarRegistration" (
     "channel" TEXT NOT NULL,
     "source" TEXT NOT NULL DEFAULT 'website',
     "consentAt" TIMESTAMP(3) NOT NULL,
-    "zohoLeadId" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "SeminarRegistration_pkey" PRIMARY KEY ("id")

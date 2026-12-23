@@ -15,10 +15,6 @@ export const seminarRepository = {
     return prisma.seminarRegistration.create({ data: { ...input, consentAt: new Date() } });
   },
 
-  setZohoLeadId: async (id: string, zohoLeadId: string) => {
-    await prisma.seminarRegistration.update({ where: { id }, data: { zohoLeadId } });
-  },
-
   deleteById: async (id: string) => {
     await prisma.seminarRegistration.delete({ where: { id } });
   },

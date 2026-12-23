@@ -229,7 +229,6 @@ model SeminarRegistration {
   source       String   @default("website")
   // The form cannot be sent without ticking the consent box; this is when.
   consentAt    DateTime
-  zohoLeadId   String?
   createdAt    DateTime @default(now())
 
   @@index([edition, createdAt])
